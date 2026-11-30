@@ -1512,9 +1512,14 @@ async function markOpened(url, meta) {
 
 // ---------- what's actually worth your attention ----------
 //
-// "Fresh" alone isn't enough: a story you already opened isn't news to you.
-// This counts topics holding something both recent and unread, and is the
-// basis for both the toolbar badge and whether the daily check-in fires.
+// "Fresh" alone isn't enough: a story you already opened isn't news to you,
+// and neither is one you've already looked at. This counts topics holding
+// something recent that you haven't seen, and is the basis for both the
+// toolbar badge and whether the daily check-in fires.
+//
+// Seen, not opened. The badge used to clear only when each story was clicked,
+// so reading every headline in every tab left it unchanged, and it read as
+// stuck. A story counts as seen once a tab has shown it.
 
 async function unreadTopicCount(articles) {
   const [{ selected_topics: selected }, local] = await Promise.all([
@@ -1527,7 +1532,11 @@ async function unreadTopicCount(articles) {
   let count = 0;
   for (const id of selected) {
     const picked = pickStories(articles[id], history, STORIES_PER_TAB);
-    if (picked.some((article) => article.fresh)) count += 1;
+    // A heavy story held back from an unprompted open is behind a click, so it
+    // can't have been looked at and shouldn't be what the badge asks you for.
+    const waiting = (article) =>
+      article.fresh && !history.seen[article.url] && !heldBackWhenUnprompted(article);
+    if (picked.some(waiting)) count += 1;
   }
   return count;
 }

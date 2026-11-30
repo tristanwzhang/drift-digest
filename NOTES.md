@@ -196,6 +196,19 @@ topic carrying at least a quarter of the event's coverage — at most two.
 Anthropic's IPO had been filed under five topics; five tags is a list, not a
 label.
 
+### The toolbar badge
+
+The number of topics holding a story that is fresh (under 24h) and **not yet
+seen**. It counted unopened until a user reported it never changed after reading
+every headline: it only cleared by clicking each story. A story is now seen
+once a tab has displayed it, so looking at every tab clears the badge, and a
+refresh bringing stories not shown before raises it again. Heavy stories held
+back from an unprompted open don't count — they're behind a click and can't
+have been looked at. Seen stories shown three times are still demoted behind
+never-shown ones, which means someone who re-opens the same tabs all day will
+see the badge return as deeper stories surface; those are genuinely unseen.
+The same count decides whether the daily check-in opens at all.
+
 ### The daily check-in
 
 "When they open their laptop" isn't observable: most people never quit Chrome,
