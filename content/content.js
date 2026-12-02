@@ -722,6 +722,12 @@
     const opening = open && !isOpen();
     panel.setAttribute("data-open", String(open));
     if (opening) chrome.runtime.sendMessage({ type: "METRIC", kind: "open", unprompted: false });
+    // Every open starts on Trending, not on whatever tab was left open on this
+    // page. Tabs switched while the panel stays open are left alone.
+    if (opening && tabIds.length) {
+      const start = startTab(tabIds, null, articlesByTopic);
+      if (start !== activeTopicId) selectTopic(start);
+    }
     if (open) {
       tickClock();
       placePanel();
@@ -895,7 +901,6 @@
   function selectTopic(topicId) {
     activeTopicId = topicId;
     unreadTopics.delete(topicId);
-    chrome.storage.local.set({ active_topic: topicId });
     renderTabs();
     renderStories();
     // A new tab starts at its top story, not wherever the last one was scrolled.
@@ -1055,7 +1060,6 @@
         {
           bubble_pos: DEFAULT_POS,
           bubble_docked: null,
-          active_topic: null,
           opened_urls: {},
           seen_urls: {},
         },
@@ -1064,7 +1068,6 @@
           pos = fromPct(local.bubble_pos);
           applyPos();
           if (local.bubble_docked) setDocked(local.bubble_docked, false);
-          if (local.active_topic) selectTopic(local.active_topic);
         }
       );
     }

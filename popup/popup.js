@@ -134,7 +134,6 @@ function renderStories() {
 
 function selectTopic(topicId) {
   activeTopicId = topicId;
-  chrome.storage.local.set({ active_topic: topicId });
   renderTabs();
   renderStories();
   // A new tab starts at its top story, not wherever the last one was scrolled.
@@ -281,7 +280,6 @@ chrome.storage.sync.get(
     chrome.storage.local.get(
       {
         bubble_docked: null,
-        active_topic: null,
         articles: {},
         fetched_at: 0,
         opened_urls: {},
@@ -295,7 +293,9 @@ chrome.storage.sync.get(
         chrome.runtime.sendMessage({ type: "METRIC", kind: "open", unprompted });
 
         showUpdated(local.fetched_at);
-        render(synced.selected_topics, local.active_topic, local.articles, {
+        // Always opens on Trending, not where you last were; see startTab. (Later
+        // re-renders pass the tab you're on, so a refresh doesn't move you.)
+        render(synced.selected_topics, null, local.articles, {
           opened: local.opened_urls,
           seen: local.seen_urls,
         });

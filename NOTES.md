@@ -47,7 +47,6 @@ so opening the digest is instant and works offline on the last batch.
 | `daily_open` | sync | whether the once-a-day check-in is on |
 | `articles` | local | the cache, keyed by topic id |
 | `fetched_at` | local | cache age, drives the stale check |
-| `active_topic` | local | last tab viewed |
 | `bubble_pos` / `bubble_docked` | local | bubble placement, per device |
 | `last_daily_open` | local | date the check-in last fired |
 | `learn_on` / `alerts_on` | sync | learning from reading; alerts (off by default) |
@@ -216,6 +215,12 @@ and nothing else. Details that mattered:
 - measured on live feeds, topic tabs were unchanged apart from stories already
   in them whose best-covered version now leads, and with it on, Buffett reached
   Trending for a reader following only AI, Startups and Design
+
+**It is where Drift opens.** Every open starts on Trending, not on the tab you
+last viewed (nothing is stored for that any more). If Trending is empty it
+starts on the first tab with stories. The popup re-renders when a background
+refresh lands; that passes the tab you're on, so a refresh never moves you.
+The bubble resets to Trending each time its panel opens.
 
 The Trending tab is **always there** once there is a digest, even when nothing
 qualified: it used to vanish on a quiet day, which read as the tab having been

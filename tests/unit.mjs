@@ -86,7 +86,8 @@ check("Trending is a tab even when it is empty", D.tabOrder(topics, { [TR]: [], 
 check("an old cache with no Trending entry stays without it", D.tabOrder(topics, { ai: stories(2), world: [] })[0] === "ai");
 check("it opens on Trending when Trending has stories", D.startTab([TR, ...topics], TR, { [TR]: stories(3), ai: stories(2) }) === TR);
 check("not onto an empty Trending when another tab has stories", D.startTab([TR, ...topics], TR, { [TR]: [], ai: stories(2) }) === "ai");
-check("a saved topic tab is respected", D.startTab([TR, ...topics], "world", { [TR]: [], ai: stories(2), world: stories(1) }) === "world");
+check("a re-render keeps the tab you are reading, so a refresh doesn't move you", D.startTab([TR, ...topics], "world", { [TR]: stories(3), ai: stories(2), world: stories(1) }) === "world");
+check("opening fresh (nothing saved) goes to Trending", D.startTab([TR, ...topics], null, { [TR]: stories(3), ai: stories(2), world: stories(1) }) === TR);
 check("an empty Trending says what that means", /Nothing is big/.test(D.quietMessage(TR)) && /Quiet in AI/.test(D.quietMessage("ai")));
 
 console.log("\ntop stories");
