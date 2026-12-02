@@ -864,8 +864,7 @@
       const notice = document.createElement("div");
       notice.className = "empty-state";
       const copy = document.createElement("p");
-      const topic = getTopic(activeTopicId);
-      copy.textContent = "Quiet in " + (topic?.short || "this topic") + " today.";
+      copy.textContent = quietMessage(activeTopicId);
       notice.appendChild(copy);
       panelBody.appendChild(notice);
       return;
@@ -1025,7 +1024,7 @@
 
     // Trending leads unless you were last reading something else.
     if (!tabIds.includes(activeTopicId)) {
-      activeTopicId = tabIds[0];
+      activeTopicId = startTab(tabIds, null, articlesByTopic);
     }
     unreadTopics.delete(activeTopicId);
 

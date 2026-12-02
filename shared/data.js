@@ -530,10 +530,33 @@ function getTopic(topicId) {
 
 // The tab strip: Trending first, then the topics in the order you arranged
 // them. Trending is omitted when there is nothing worth gathering.
+// Trending is always the first tab once there is a digest to put it in, even
+// when nothing qualified for it today. It used to disappear on a quiet day,
+// which read as the tab having been removed; an empty Trending that says so
+// is a result, a missing one looks like a bug. (A cache from before Trending
+// existed has no entry for it, and stays without the tab until it refreshes.)
 function tabOrder(selectedTopics, articles) {
   const topics = (selectedTopics || []).filter((id) => getTopic(id));
-  const hasTrending = (articles?.[TRENDING_ID] || []).length > 0;
+  const hasTrending = articles && TRENDING_ID in articles;
   return hasTrending ? [TRENDING_ID, ...topics] : topics;
+}
+
+// Where Drift opens. Where you left off, unless that is an empty Trending and
+// something else has stories — nobody wants to open onto "nothing is big".
+function startTab(tabIds, savedId, articles) {
+  const hasStories = (id) => (articles?.[id] || []).length > 0;
+  if (tabIds.includes(savedId) && (savedId !== TRENDING_ID || hasStories(savedId))) return savedId;
+  return tabIds.find(hasStories) || tabIds[0];
+}
+
+// What an empty tab says. Trending being empty means no story cleared its bar
+// across everything you follow, which is different from a topic being quiet.
+function quietMessage(topicId) {
+  if (topicId === TRENDING_ID) {
+    return "Nothing is big across your topics right now. Trending shows a story only when several outlets are covering it.";
+  }
+  const topic = getTopic(topicId);
+  return "Quiet in " + (topic?.short || "this topic") + " today.";
 }
 
 // Timestamps are stored as ISO strings and rendered relative, so "2h" stays

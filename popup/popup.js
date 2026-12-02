@@ -90,8 +90,7 @@ function renderStories() {
     const notice = document.createElement("div");
     notice.className = "empty-state";
     const copy = document.createElement("p");
-    const topic = getTopic(activeTopicId);
-    copy.textContent = "Quiet in " + (topic?.short || "this topic") + " today.";
+    copy.textContent = quietMessage(activeTopicId);
     notice.appendChild(copy);
     body.appendChild(notice);
     return;
@@ -261,7 +260,7 @@ function render(topicIds, savedTopicId, articles, readingHistory) {
   tabIds = tabOrder(selectedTopics, articlesByTopic);
 
   // Trending leads unless you were last reading something else.
-  activeTopicId = tabIds.includes(savedTopicId) ? savedTopicId : tabIds[0];
+  activeTopicId = startTab(tabIds, savedTopicId, articlesByTopic);
 
   renderTabs();
   renderStories();

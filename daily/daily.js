@@ -59,7 +59,11 @@ function render(topicIds, articles) {
   lastRender = { topicIds, articles };
 
   // Trending leads the morning read, same as in the panel.
-  const topics = tabOrder(topicIds, articles).map(getTopic).filter(Boolean);
+  // An empty Trending has nothing to say on a page you read top to bottom.
+  const topics = tabOrder(topicIds, articles)
+    .filter((id) => id !== TRENDING_ID || (articles[TRENDING_ID] || []).length > 0)
+    .map(getTopic)
+    .filter(Boolean);
 
   topicNav.replaceChildren();
   topicNav.hidden = topics.length < 2;

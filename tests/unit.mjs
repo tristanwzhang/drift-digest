@@ -78,5 +78,16 @@ check("not something you already read", D.pickAlert(ranked, [], { "https://x/1":
 const two = D.pickAlert([story(1, 12, 6), story(5, 16, 9)], [], {}, hour(10), 6);
 check("when two qualify, the bigger goes first", two?.story.event === 5);
 
+console.log("\ntabs");
+const stories = (n) => Array.from({ length: n }, (_, i) => ({ url: "https://x/" + i }));
+const TR = D.TRENDING_ID;
+const topics = ["ai", "world"];
+check("Trending is a tab even when it is empty", D.tabOrder(topics, { [TR]: [], ai: stories(2), world: [] })[0] === TR);
+check("an old cache with no Trending entry stays without it", D.tabOrder(topics, { ai: stories(2), world: [] })[0] === "ai");
+check("it opens on Trending when Trending has stories", D.startTab([TR, ...topics], TR, { [TR]: stories(3), ai: stories(2) }) === TR);
+check("not onto an empty Trending when another tab has stories", D.startTab([TR, ...topics], TR, { [TR]: [], ai: stories(2) }) === "ai");
+check("a saved topic tab is respected", D.startTab([TR, ...topics], "world", { [TR]: [], ai: stories(2), world: stories(1) }) === "world");
+check("an empty Trending says what that means", /Nothing is big/.test(D.quietMessage(TR)) && /Quiet in AI/.test(D.quietMessage("ai")));
+
 console.log("\n" + (bad ? bad + " FAILED" : "all passed"));
 process.exit(bad ? 1 : 0);

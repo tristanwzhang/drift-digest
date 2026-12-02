@@ -13,7 +13,7 @@ export function load(bgSource) {
     const chrome = new Proxy({}, handler);
   `;
   const exportNames = ["parseFeed","rank","assignToTopics","buildTrending","interleaveBySource",
-    "NEWSLETTER_TOPICS","getTopic","standingOf","POOL_PER_TOPIC","ageHours","MAX_AGE_HOURS","pickStories","onePerEvent","eventTokens","namesIn","homeEvents","eventHomes","STORY_FLOOR","STORIES_PER_TAB","sourceAffinity","orderByAffinity","pickAlert","findUpdates","applyUpdates","growFollowed","storyUrls","dayKey","UPDATE_BOOST","AFFINITY_CAP"];
+    "NEWSLETTER_TOPICS","getTopic","standingOf","POOL_PER_TOPIC","ageHours","MAX_AGE_HOURS","pickStories","onePerEvent","eventTokens","namesIn","homeEvents","eventHomes","STORY_FLOOR","STORIES_PER_TAB","sourceAffinity","orderByAffinity","pickAlert","findUpdates","applyUpdates","growFollowed","storyUrls","dayKey","tabOrder","startTab","quietMessage","TRENDING_ID","UPDATE_BOOST","AFFINITY_CAP"];
   const exp = exportNames.map((n) => `${n}: typeof ${n} !== "undefined" ? ${n} : undefined`).join(",");
   return new Function(stub + data + "\n" + bg + `\n;return {${exp}};`)();
 }

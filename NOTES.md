@@ -191,6 +191,12 @@ stories long, and Al Jazeera filing a Barcelona fine under World gave a sports
 story World's weight. On the same day's news, Sports last now takes no
 Trending slots; Sports first takes three.
 
+The Trending tab is **always there** once there is a digest, even when nothing
+qualified: it used to vanish on a quiet day, which read as the tab having been
+removed. Empty, it says no story is big across your topics, and Drift opens on
+the first tab that has stories rather than onto it. The daily page simply
+skips an empty Trending.
+
 Each Trending story is **tagged** with the tab it lives in, plus any other
 topic carrying at least a quarter of the event's coverage — at most two.
 Anthropic's IPO had been filed under five topics; five tags is a list, not a
