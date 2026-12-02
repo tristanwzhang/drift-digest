@@ -625,7 +625,7 @@ function importance(item) {
 
   // A story that belongs to two of your topics is bigger than one that
   // belongs to a single corner of your interests.
-  const breadth = (new Set(item.topics || []).size - 1) * 2;
+  const breadth = (new Set((item.topics || []).filter((id) => id !== HEADLINES_ID)).size - 1) * 2;
 
   // Position in the feed is the outlet's own front page, and it is worth
   // more from an outlet that files a dozen considered stories a day than from
@@ -946,8 +946,10 @@ function leadTopic(item, order) {
 function topicWeight(item, order, home) {
   if (order.length < 2) return 1;
   const index = home !== undefined && home !== null ? order.indexOf(home) : leadTopic(item, order);
-  const rank = index < 0 ? order.length - 1 : index;
-  return 1 - TOPIC_SPREAD * (rank / (order.length - 1));
+  // A story from outside everything you follow gets the middle weight: it is
+  // there because the press is on it, not because you ranked it first or last.
+  if (index < 0) return 1 - TOPIC_SPREAD * 0.5;
+  return 1 - TOPIC_SPREAD * (index / (order.length - 1));
 }
 
 // The best of everything you follow, in one place. A story earns a place by
@@ -966,12 +968,18 @@ const MAX_TAGS = 2;
 function tagsFor(item, order, home) {
   const counts = item.eventTopics || {};
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-  const tags = home ? [home] : [];
+  // When most of an event's coverage came through the top-stories feeds, the
+  // one topic that happened to file it is not what the story is about: The
+  // Information running Warren Buffett's death under Startups was no reason to
+  // tag it "Startups". Without top-stories coverage the home tab always leads.
+  const viaTopStories = counts[HEADLINES_ID] || 0;
+  const homeIsReal = home && (!viaTopStories || (counts[home] || 0) >= TAG_SHARE * total);
+  const tags = homeIsReal ? [home] : [];
   for (const id of order) {
     if (tags.length >= MAX_TAGS) break;
     if (!tags.includes(id) && (counts[id] || 0) >= TAG_SHARE * total) tags.push(id);
   }
-  return tags;
+  return tags.length ? tags : [HEADLINES_ID];
 }
 
 function buildTrending(ranked, order = [], homes = new Map()) {
@@ -1220,6 +1228,10 @@ function assignToTopics(clusters, topicOrder) {
       }
     }
 
+    // A story only the top-stories feeds carried belongs to no tab. Without
+    // this it would land in whichever topic you listed first, having counted
+    // zero for all of them.
+    if (bestCount <= 0) continue;
     if (best && byTopic[best]) byTopic[best].push(cluster);
   }
 
@@ -1325,8 +1337,9 @@ async function refreshIfStale() {
 }
 
 async function doRefresh(only, fromCache) {
-  const { selected_topics: selected } = await chrome.storage.sync.get({
+  const { selected_topics: selected, top_stories: topStories } = await chrome.storage.sync.get({
     selected_topics: DEFAULT_TOPIC_IDS,
+    top_stories: DEFAULT_TOP_STORIES,
   });
 
   const all = selected.map(getTopic).filter(Boolean);
@@ -1363,12 +1376,24 @@ async function doRefresh(only, fromCache) {
 
   const order = topics.map((topic) => topic.id);
 
+  // Top stories feed Trending only. A feed one of your topics already reads is
+  // not fetched twice, and a story already in your topics is not counted twice.
+  const followedFeeds = new Set(topicFeeds.flat().map((feed) => feed.url));
+  const wanted = topStories ? HEADLINES_TOPIC.feeds.filter((feed) => !followedFeeds.has(feed.url)) : [];
+  const allowed = await Promise.all(wanted.map((feed) => hasOrigins([originOfFeed(feed.url)])));
+  const headlineFeeds = wanted.filter((_, index) => allowed[index]);
+  const headlineItems = headlineFeeds.length
+    ? await fetchTopicItems(HEADLINES_TOPIC, headlineFeeds, cache, nextCache,
+                            fromCache || Boolean(only), health)
+    : [];
+  const known = new Set(fetched.flat().map((item) => item.url));
+
   // Stories you opened that have since moved on come back as updates, in place
   // of the story you read; see worker/engagement.js.
   const memory = await chrome.storage.local.get({ followed: [], opened_urls: {}, reading_stats: { sources: {} } });
   const learning = await learningOn();
   const affinity = learning ? sourceAffinity(memory.reading_stats) : {};
-  const ranked = rank(fetched.flat());
+  const ranked = rank([...fetched.flat(), ...headlineItems.filter((item) => !known.has(item.url))]);
   const rankedAll = applyUpdates(ranked, findUpdates(ranked, memory.followed, memory.opened_urls));
   const assigned = assignToTopics(rankedAll, order);
   const homes = eventHomes(assigned, order);
@@ -1701,6 +1726,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
     if (sameSet) rerank();
     else refresh();
   }
+
+  if (changes.top_stories) refresh();
 
   if (changes.display_mode) syncBubbleScript();
 });

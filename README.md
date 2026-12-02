@@ -59,6 +59,11 @@ own order doesn't just rearrange tabs — it tells Trending how much each one is
 worth. Measured on one day's feeds, moving sports from first to last took it
 from two of the six Trending slots to one, without touching any other signal.
 
+**Trending isn't limited to your topics.** It is the best of what you follow
+plus the front pages of a few major outlets, so a story the whole press is on
+appears even if you don't follow its topic. Those outlets feed Trending and
+nothing else, and the setting is switchable.
+
 **It notices what you read.** A story you opened comes back marked "Update" when
 the story moves on, rather than vanishing because you'd already read about it.
 "Developing" marks a story outlets are still filing on right now. It learns

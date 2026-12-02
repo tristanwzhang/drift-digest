@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Drift — Daily Digest",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Only the headlines worth reading in each topic you follow, one click away. No endless feed, no inbox, no tab to keep open.",
   "action": {
     "default_popup": "popup/popup.html",

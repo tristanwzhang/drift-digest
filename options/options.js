@@ -4,6 +4,7 @@ const modeCards = Array.from(document.querySelectorAll(".mode-card"));
 const dailyToggle = document.getElementById("dailyToggle");
 const imagesToggle = document.getElementById("imagesToggle");
 const learnToggle = document.getElementById("learnToggle");
+const topStoriesToggle = document.getElementById("topStoriesToggle");
 const alertsToggle = document.getElementById("alertsToggle");
 const startHour = document.getElementById("startHour");
 const upgradeRow = document.getElementById("upgradeRow");
@@ -20,7 +21,10 @@ const topicCount = document.getElementById("topicCount");
 let pendingOrigins = [];
 
 async function findMissingAccess() {
-  const origins = originsForTopics([...selectedTopics]);
+  const origins = [...new Set([
+    ...originsForTopics([...selectedTopics]),
+    ...(topStoriesToggle.checked ? originsForTopStories() : []),
+  ])];
   const checks = await Promise.all(
     origins.map((origin) =>
       new Promise((resolve) =>
@@ -161,6 +165,7 @@ function persist() {
       day_starts_at: Number(startHour.value),
       show_images: imagesToggle.checked,
       learn_on: learnToggle.checked,
+      top_stories: topStoriesToggle.checked,
       alerts_on: alertsToggle.checked,
     },
     showSavedHint
@@ -170,6 +175,24 @@ function persist() {
 dailyToggle.addEventListener("change", persist);
 imagesToggle.addEventListener("change", persist);
 learnToggle.addEventListener("change", () => { persist(); refreshStats(); });
+
+// The sites behind Top stories are asked for when it's switched on, as topics
+// are — and the first thing in the handler, or Chrome refuses the prompt.
+topStoriesToggle.addEventListener("change", () => {
+  if (!topStoriesToggle.checked) {
+    persist();
+    findMissingAccess();
+    return;
+  }
+  chrome.permissions.request({ origins: originsForTopStories() }, (granted) => {
+    if (!granted) {
+      topStoriesToggle.checked = false;
+      showNotice("Top stories needs access to those news sites to read their front pages. Nothing else is read.");
+    }
+    persist();
+    findMissingAccess();
+  });
+});
 
 // Notifications are an optional permission: asked for here, when someone asks
 // for alerts, and not at install. request() has to be the first thing that
@@ -333,8 +356,10 @@ chrome.storage.sync.get(
     show_images: DEFAULT_SHOW_IMAGES,
     learn_on: DEFAULT_LEARN,
     alerts_on: false,
+    top_stories: DEFAULT_TOP_STORIES,
   },
   (data) => {
+    topStoriesToggle.checked = data.top_stories;
     imagesToggle.checked = data.show_images;
     learnToggle.checked = data.learn_on;
     // The switch can say on while Chrome has since withdrawn the permission.

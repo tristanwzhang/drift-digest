@@ -373,6 +373,33 @@ function standingOf(source) {
   return SOURCE_STANDING[source] || 1;
 }
 
+// ---------- top stories ----------
+//
+// Trending is the best of what you follow, so a huge story outside your topics
+// never reached it: Warren Buffett's death, covered by dozens of outlets, was
+// absent for anyone following only AI, startups and design, whose sources ran
+// it once between them. These are a handful of general-news front pages that
+// feed Trending and nothing else — never a topic tab — so that a story the
+// whole press is on shows up whatever you chose to follow. Each is an outlet
+// already used by World, so it adds no new hosts.
+const HEADLINES_ID = "headlines";
+const HEADLINES_TOPIC = {
+  id: HEADLINES_ID,
+  label: "Top stories",
+  short: "Top story",
+  emoji: "📰",
+  feeds: [
+    { url: "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml", name: "The New York Times", paywall: true },
+    { url: "https://feeds.bbci.co.uk/news/world/rss.xml", name: "BBC World" },
+    { url: "https://feeds.npr.org/1004/rss.xml", name: "NPR World" },
+    { url: "https://www.theguardian.com/world/rss", name: "The Guardian" },
+    { url: "https://www.pbs.org/newshour/feeds/rss/headlines", name: "PBS NewsHour" },
+    { url: "https://feeds.content.dowjones.io/public/rss/RSSWorldNews", name: "The Wall Street Journal", paywall: true },
+    { url: "https://www.aljazeera.com/xml/rss/all.xml", name: "Al Jazeera" },
+  ],
+};
+const DEFAULT_TOP_STORIES = true;
+
 const TRENDING_ID = "trending";
 const TRENDING_TOPIC = {
   id: TRENDING_ID,
@@ -439,6 +466,10 @@ function originOfFeed(url) {
   } catch (error) {
     return null; // a malformed feed URL shouldn't take the whole request down
   }
+}
+
+function originsForTopStories() {
+  return [...new Set(HEADLINES_TOPIC.feeds.map((feed) => originOfFeed(feed.url)).filter(Boolean))];
 }
 
 function originsForTopics(topicIds) {
@@ -525,6 +556,7 @@ function tooEarlyToOpen(startHour, now) {
 
 function getTopic(topicId) {
   if (topicId === TRENDING_ID) return TRENDING_TOPIC;
+  if (topicId === HEADLINES_ID) return HEADLINES_TOPIC;
   return NEWSLETTER_TOPICS.find((topic) => topic.id === topicId) || null;
 }
 

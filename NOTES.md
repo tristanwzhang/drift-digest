@@ -191,6 +191,32 @@ stories long, and Al Jazeera filing a Barcelona fine under World gave a sports
 story World's weight. On the same day's news, Sports last now takes no
 Trending slots; Sports first takes three.
 
+**Top stories.** Trending was the best of what you follow, so a story the whole
+press was on never reached it unless one of your topics' outlets ran it. On the
+day Warren Buffett died (dozens of outlets within two hours) it was absent for
+anyone following only AI, Startups and Design, whose sources ran it once.
+`HEADLINES_TOPIC` in `shared/data.js` is a pseudo-topic of seven general-news
+front pages (NYT, BBC, NPR, Guardian, PBS, WSJ, Al Jazeera) that feeds Trending
+and nothing else. Details that mattered:
+
+- they are outlets World already uses, so no new hosts, but access is still
+  asked for when the toggle is switched on (it is on by default; nothing is
+  fetched until Chrome grants it, and Settings' existing "new sources need
+  your permission" banner carries the prompt)
+- a feed one of your topics already reads isn't fetched twice, and a story
+  already in your topics isn't counted twice
+- `assignToTopics` used to put a story with no followed topic into **the first
+  topic in your list**, having counted zero for all of them; that would have
+  filled the first tab with top stories, so such stories now belong to no tab
+- weighting: a story outside everything you follow gets the middle weight
+  (0.7), neither the first topic's nor the last's
+- the tag says "Top story" unless a followed topic carried a real share of the
+  coverage — The Information running Buffett under Startups wasn't a reason to
+  tag it Startups
+- measured on live feeds, topic tabs were unchanged apart from stories already
+  in them whose best-covered version now leads, and with it on, Buffett reached
+  Trending for a reader following only AI, Startups and Design
+
 The Trending tab is **always there** once there is a digest, even when nothing
 qualified: it used to vanish on a quiet day, which read as the tab having been
 removed. Empty, it says no story is big across your topics, and Drift opens on

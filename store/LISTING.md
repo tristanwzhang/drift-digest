@@ -81,7 +81,10 @@ user enables it. Not used otherwise.
 
 **Optional host permissions (news domains)** — fetches public RSS feeds from
 the publishers behind the topics the user selected. Requested per topic, at the
-moment the topic is chosen, never at install.
+moment the topic is chosen, never at install. The optional "Top stories" setting
+reads the front pages of seven general-news outlets for the Trending tab; they
+are outlets the World topic already uses, and are requested when the user turns
+the setting on.
 
 **Optional `notifications`** — shows a notification for a very large story
 (ten or more outlets on it, most filing within hours), at most once a day and

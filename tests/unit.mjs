@@ -89,5 +89,23 @@ check("not onto an empty Trending when another tab has stories", D.startTab([TR,
 check("a saved topic tab is respected", D.startTab([TR, ...topics], "world", { [TR]: [], ai: stories(2), world: stories(1) }) === "world");
 check("an empty Trending says what that means", /Nothing is big/.test(D.quietMessage(TR)) && /Quiet in AI/.test(D.quietMessage("ai")));
 
+console.log("\ntop stories");
+const H = D.HEADLINES_ID;
+const clusters = [
+  { title: "only top stories", topics: [H, H, H] },
+  { title: "followed and top", topics: ["world", H] },
+  { title: "followed only", topics: ["ai"] },
+];
+const placed = D.assignToTopics(clusters, ["ai", "world"]);
+check("a story only the top-stories feeds carried belongs to no tab", !Object.values(placed).flat().some((c) => c.title === "only top stories"));
+check("one a followed topic also carried is still placed there", placed.world.some((c) => c.title === "followed and top"));
+const order3 = ["ai", "startups", "design"];
+check("a story outside your topics gets the middle weight, not the lowest",
+  Math.abs(D.topicWeight({ topics: [H] }, order3, undefined) - 0.7) < 1e-9);
+check("its tag says it's a top story", D.getTopic(H).short === "Top story");
+check("Top stories adds no new hosts beyond World's outlets",
+  D.originsForTopStories().every((o) => D.originsForTopics(["world"]).includes(o)), D.originsForTopStories().length + " origins");
+check("and is not a topic you can pick", !D.NEWSLETTER_TOPICS.some((t) => t.id === H));
+
 console.log("\n" + (bad ? bad + " FAILED" : "all passed"));
 process.exit(bad ? 1 : 0);

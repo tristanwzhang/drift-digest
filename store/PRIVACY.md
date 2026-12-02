@@ -57,6 +57,13 @@ selected, exactly as if you had visited them. Drift requests access to a
 publisher's domain only when you select a topic that uses it. If you decline,
 that topic is not enabled and no request is made.
 
+**Top stories, if you leave them on.** Trending can include the front pages of
+seven major outlets (the New York Times, BBC, NPR, The Guardian, PBS, the Wall
+Street Journal, Al Jazeera) even if you don't follow a topic they belong to.
+Drift asks Chrome for access to those sites when you switch this on, and
+fetches nothing from them until you grant it. It can be switched off in
+Settings.
+
 **Pictures, if you leave them on.** When the digest shows a story, it loads the
 photo that publisher attached to the story in its feed, from that publisher's
 image server. This tells the publisher's image server that the picture was
