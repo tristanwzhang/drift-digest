@@ -573,12 +573,14 @@ function tabOrder(selectedTopics, articles) {
   return hasTrending ? [TRENDING_ID, ...topics] : topics;
 }
 
-// Where Drift opens. Where you left off, unless that is an empty Trending and
-// something else has stories — nobody wants to open onto "nothing is big".
-function startTab(tabIds, savedId, articles) {
-  const hasStories = (id) => (articles?.[id] || []).length > 0;
-  if (tabIds.includes(savedId) && (savedId !== TRENDING_ID || hasStories(savedId))) return savedId;
-  return tabIds.find(hasStories) || tabIds[0];
+// Where Drift opens: on Trending, always, when there is one. It used to skip
+// an empty Trending for the first tab with stories, which meant anyone whose
+// Trending was empty opened onto World and reasonably concluded Drift didn't
+// open on Trending at all. An empty Trending now explains itself instead.
+// A tab you are already reading (savedId, passed by re-renders) is kept, so a
+// background refresh never moves you.
+function startTab(tabIds, savedId) {
+  return tabIds.includes(savedId) ? savedId : tabIds[0];
 }
 
 // What an empty tab says. Trending being empty means no story cleared its bar

@@ -63,6 +63,31 @@ function showUpdated(fetchedAt) {
   stamp.textContent = fetchedAt ? "Updated " + timeAgo(new Date(fetchedAt).toISOString()) : "";
 }
 
+// An empty Trending is often an empty Trending because Top stories was never
+// allowed: it needs access to a few news sites, asked for on request. If that's
+// the case, say so here, with the button, rather than leaving the tab blank.
+function offerTopStories(notice) {
+  chrome.storage.sync.get({ top_stories: DEFAULT_TOP_STORIES }, ({ top_stories: on }) => {
+    if (!on) return;
+    chrome.permissions.contains({ origins: originsForTopStories() }, (granted) => {
+      if (granted || activeTopicId !== TRENDING_ID) return;
+      const note = document.createElement("p");
+      note.className = "empty-note";
+      note.textContent = "Top stories adds a few major outlets' front pages so that a story the whole press is on shows up here. It needs your permission to read them.";
+      const button = document.createElement("button");
+      button.className = "primary-btn";
+      button.textContent = "Allow top stories";
+      // request() has to be the first thing the click does.
+      button.addEventListener("click", () => {
+        chrome.permissions.request({ origins: originsForTopStories() }, (ok) => {
+          if (ok) chrome.runtime.sendMessage({ type: "REFRESH" });
+        });
+      });
+      notice.append(note, button);
+    });
+  });
+}
+
 // Identity of a topic's stories, so we can tell a real update from a no-op.
 function topicSignature(articles) {
   return (articles || []).map((article) => article.url).join("|");
@@ -92,6 +117,7 @@ function renderStories() {
     const copy = document.createElement("p");
     copy.textContent = quietMessage(activeTopicId);
     notice.appendChild(copy);
+    if (activeTopicId === TRENDING_ID) offerTopStories(notice);
     body.appendChild(notice);
     return;
   }
@@ -259,7 +285,7 @@ function render(topicIds, savedTopicId, articles, readingHistory) {
   tabIds = tabOrder(selectedTopics, articlesByTopic);
 
   // Trending leads unless you were last reading something else.
-  activeTopicId = startTab(tabIds, savedTopicId, articlesByTopic);
+  activeTopicId = startTab(tabIds, savedTopicId);
 
   renderTabs();
   renderStories();

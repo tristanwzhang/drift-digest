@@ -217,8 +217,11 @@ and nothing else. Details that mattered:
   Trending for a reader following only AI, Startups and Design
 
 **It is where Drift opens.** Every open starts on Trending, not on the tab you
-last viewed (nothing is stored for that any more). If Trending is empty it
-starts on the first tab with stories. The popup re-renders when a background
+last viewed (nothing is stored for that any more), *even when Trending is
+empty*. The first version skipped an empty Trending for the first tab with
+stories, so anyone with an empty Trending opened onto World and reasonably
+concluded it hadn't worked. An empty Trending now says why, and when the cause
+is that Top stories was never allowed it offers the button for it. The popup re-renders when a background
 refresh lands; that passes the tab you're on, so a refresh never moves you.
 The bubble resets to Trending each time its panel opens.
 

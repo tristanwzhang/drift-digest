@@ -725,7 +725,7 @@
     // Every open starts on Trending, not on whatever tab was left open on this
     // page. Tabs switched while the panel stays open are left alone.
     if (opening && tabIds.length) {
-      const start = startTab(tabIds, null, articlesByTopic);
+      const start = startTab(tabIds, null);
       if (start !== activeTopicId) selectTopic(start);
     }
     if (open) {
@@ -1029,7 +1029,7 @@
 
     // Trending leads unless you were last reading something else.
     if (!tabIds.includes(activeTopicId)) {
-      activeTopicId = startTab(tabIds, null, articlesByTopic);
+      activeTopicId = startTab(tabIds, null);
     }
     unreadTopics.delete(activeTopicId);
 
